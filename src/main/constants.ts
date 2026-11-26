@@ -25,6 +25,9 @@ export const LICENSE_SERVER = devEnv("VIDLIFT_LICENSE_SERVER") || "https://licen
 export const LICENSE_PUBLIC_KEY = devEnv("VIDLIFT_LICENSE_PUBLIC_KEY") || "Nb9dA42PmGueE2tBbg7JT2jBunyuyoRh69ORMF3hKPM=";
 /** Development only: skip the licence server (GitHub access is still checked). */
 export const SKIP_LICENSE = devEnv("VIDLIFT_SKIP_LICENSE") === "1";
+/** Development only: the shell's own files somewhere else, so a test of the
+ *  wizard leaves the real install's state alone. */
+export const DESKTOP_DATA_DIR = devEnv("VIDLIFT_DESKTOP_DATA");
 
 export const SKOOL_URL = "https://www.skool.com/yta-insiders";
 export const SUPPORT_URL = "https://status.vidlift.io";

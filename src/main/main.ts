@@ -30,7 +30,7 @@ import { appendFileSync, existsSync, mkdirSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { Installer, layout } from "./bootstrap";
 import { fetchCatalog, NoAccess } from "./catalog";
-import { API_PORT, SKIP_LICENSE, UI_PORT } from "./constants";
+import { API_PORT, DESKTOP_DATA_DIR, SKIP_LICENSE, UI_PORT } from "./constants";
 import { devicePoll, deviceStart } from "./github";
 import { normalizeKey } from "./key";
 import { testKey } from "./keycheck";
@@ -54,7 +54,7 @@ import type {
 // On a Mac the payload's default home is ~/Library/Application Support/VidLift,
 // which is also Electron's default userData for productName "VidLift": the
 // shell keeps its own small files apart.
-app.setPath("userData", path.join(app.getPath("appData"), "VidLift Desktop"));
+app.setPath("userData", DESKTOP_DATA_DIR || path.join(app.getPath("appData"), "VidLift Desktop"));
 // No Mac keychain (2026-10-31): Chromium keeps its own "VidLift Safe Storage"
 // key there, and an app without an Apple certificate is a new one to the
 // keychain after every update, so it asked for the login password.
