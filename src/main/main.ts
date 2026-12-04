@@ -387,6 +387,13 @@ function trayImage(): NativeImage {
   return img;
 }
 
+/** The dashboard in the default browser, as a plain page (no app window). */
+async function openInBrowser(): Promise<void> {
+  const url = new URL(await dashboardUrl());
+  url.search = "";
+  await shell.openExternal(url.toString());
+}
+
 function createTray(): void {
   if (tray) return;
   tray = new Tray(trayImage());
@@ -394,6 +401,10 @@ function createTray(): void {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: "Open VidLift", click: () => showFront() },
+      // The same dashboard in the member's own browser (2026-12-05): there a
+      // page translator reads it in their language (Oscar, Spanish), which
+      // this window cannot until VidLift speaks it itself.
+      { label: "Open in your browser", click: () => void openInBrowser() },
       { type: "separator" },
       { label: "Quit VidLift", click: () => trayQuit() },
     ]),
