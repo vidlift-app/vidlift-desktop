@@ -27,6 +27,7 @@ import {
   type WebContents,
 } from "electron";
 import { appendFileSync, existsSync, mkdirSync, promises as fs } from "node:fs";
+import { restoreAppFromBackup } from "./appRestore";
 import path from "node:path";
 import { Installer, layout } from "./bootstrap";
 import { fetchCatalog, NoAccess } from "./catalog";
@@ -107,11 +108,18 @@ if (!app.requestSingleInstanceLock()) {
 
 // --- start ------------------------------------------------------------------------
 
+
 async function ready(): Promise<void> {
   setMenu();
   registerIpc();
   token = await state.loadToken();
   let st = state.load();
+  // An update stopped between setting the old version aside and putting the
+  // new one in place (a power cut, the window closed) leaves no app folder;
+  // the last working version is in backups/ (`modsync.apply_pending`).
+  // Put back, VidLift starts as before rather than asking to install again
+  // (status #61: a member's setup wizard came back at start).
+  if (st.setupDone && st.installDir) restoreAppFromBackup(st.installDir, logLine);
   const installed = !!st.installDir && existsSync(path.join(st.installDir, "app", "tools", "boot.py"));
   if (st.setupDone && installed) {
     createTray();
