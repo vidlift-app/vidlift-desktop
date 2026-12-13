@@ -45,6 +45,7 @@ import type {
   InstallPlan,
   InstallProgress,
   LicenseResult,
+  PluginChoice,
   ShellInfo,
   ShellState,
   ShellStatus,
@@ -786,6 +787,27 @@ function registerIpc(): void {
   handle("finish", (_e, opts: { crashReports: boolean; openAtLogin: boolean }) => finish(opts));
 
   // The key is checked here and forgotten: never logged, never saved.
+  // The Plugins step (V3-F5): the plugins the catalog offers on their own, in
+  // its top-level "plugins" section (Stable's); none signed out or offline.
+  handle("plugins", async (): Promise<PluginChoice[]> => {
+    if (!token) return [];
+    try {
+      const cat = (await fetchCatalog(token)) as unknown as { plugins?: Record<string, Record<string, Record<string, unknown>>> };
+      const got = cat.plugins?.stable ?? {};
+      return Object.entries(got)
+        .filter(([, e]) => e && typeof e === "object" && e.sha256)
+        .map(([id, e]) => ({
+          id,
+          name: String(e.title ?? id),
+          line: String(e.line ?? ""),
+          recommended: Boolean(e.recommended),
+          size: typeof e.size === "number" ? e.size : null,
+        }));
+    } catch {
+      return [];
+    }
+  });
+
   handle("testKey", (_e, env: string, value: string) => {
     const name = String(env ?? "");
     const key = String(value ?? "");

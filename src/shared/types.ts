@@ -96,6 +96,17 @@ export interface InstallPlan {
   packs: string[];
   keys: Record<string, string>;
   voice: VoicePlan;
+  /** Plugins only the signed catalog has (published alone): VidLift installs them at its first start. */
+  plugins?: string[];
+}
+
+/** A plugin the catalog offers on its own, for the Plugins step (V3-F5). */
+export interface PluginChoice {
+  id: string;
+  name: string;
+  line: string;
+  recommended: boolean;
+  size: number | null;
 }
 
 /** A key's check on "Set up AI": works, refused (with the provider's short
@@ -132,6 +143,8 @@ export interface VidLiftApi {
   chooseFolder(title: string, start?: string): Promise<string | null>;
   checkFolder(path: string): Promise<FolderCheck>;
   install(plan: InstallPlan): Promise<void>;
+  /** The plugins the signed catalog offers on their own (none before a sign-in, or offline). */
+  plugins(): Promise<PluginChoice[]>;
   /** Keep the keys typed on "Set up AI" until the install writes them. */
   saveKeys(keys: Record<string, string>): Promise<void>;
   onProgress(cb: (p: InstallProgress) => void): () => void;

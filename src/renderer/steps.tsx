@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { DeviceCode, FolderCheck, InstallPlan, InstallProgress, KeyCheck, LicenseResult, VoicePlan } from "../shared/types";
+import type { DeviceCode, FolderCheck, InstallPlan, InstallProgress, KeyCheck, LicenseResult, PluginChoice, VoicePlan } from "../shared/types";
 import {
   ALWAYS,
   FOOTAGE_KEYS,
@@ -692,7 +692,7 @@ export function AiStep({ draft, update, go, back }: StepProps) {
   return (
     <Page
       title="Set up AI"
-      sub={<span className="muted">Keys stay on this computer. Add or change them any time in Settings › API keys.</span>}
+      sub={<span className="muted">Keys stay on this computer. Add or change them any time in Settings › Plugins.</span>}
       left={<BackButton onClick={back} />}
       right={
         <>
@@ -764,6 +764,27 @@ export function AiStep({ draft, update, go, back }: StepProps) {
 export function PartsStep({ draft, update, go, back }: StepProps) {
   const parts = new Set(draft.parts);
   const packs = new Set(draft.packs);
+  // Plugins the signed catalog offers on their own (V3-F5), the recommended ones ticked.
+  const [more, setMore] = useState<PluginChoice[]>([]);
+  useEffect(() => {
+    let live = true;
+    void window.vidlift.plugins().then((list) => {
+      if (!live) return;
+      setMore(list);
+      if (draft.plugins === null) update({ plugins: list.filter((p) => p.recommended).map((p) => p.id) });
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const chosen = new Set(draft.plugins ?? []);
+  const setPlugin = (id: string, on: boolean) => {
+    const next = new Set(chosen);
+    if (on) next.add(id);
+    else next.delete(id);
+    update({ plugins: [...next] });
+  };
 
   const setPart = (id: string, on: boolean) => {
     const next = new Set(parts);
@@ -788,8 +809,8 @@ export function PartsStep({ draft, update, go, back }: StepProps) {
 
   return (
     <Page
-      title="Choose what to install"
-      sub="Anything left out can be added later in Settings › Setup."
+      title="Choose your plugins"
+      sub="Anything left out can be added later in Settings › Plugins."
       left={
         <>
           <BackButton onClick={back} />
@@ -820,6 +841,25 @@ export function PartsStep({ draft, update, go, back }: StepProps) {
           </div>
         ))}
         </div>
+        {more.length > 0 && (
+          <div className="group">
+            <div className="group-head">More plugins</div>
+            {more.map((r) => {
+              const on = chosen.has(r.id);
+              return (
+                <div className="part" key={r.id} onClick={() => setPlugin(r.id, !on)}>
+                  <Checkbox on={on} label={r.name} onChange={(v) => setPlugin(r.id, v)} />
+                  <span className="part-mark" />
+                  <div className="part-text">
+                    <span className="part-name">{r.name}</span>
+                    {r.line && <span className="part-desc">{r.line}</span>}
+                  </div>
+                  <span className="part-size">{r.size ? `about ${Math.max(1, Math.round(r.size / 1e6))} MB` : ""}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
         {PART_GROUPS.map((g) => (
           <div className="group" key={g.title}>
             <div className="group-head">{g.title}</div>
@@ -862,6 +902,7 @@ export function InstallStep({ draft, go }: StepProps) {
     packs: draft.packs,
     keys: draft.keys,
     voice: draft.voice,
+    plugins: draft.plugins ?? [],
   };
 
   const run = async () => {

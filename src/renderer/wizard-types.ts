@@ -8,6 +8,8 @@ export interface Draft {
   installDir: string;
   parts: string[];
   packs: string[];
+  /** Catalog plugins ticked on the Plugins step; null until the list is read. */
+  plugins: string[] | null;
   keys: Record<string, string>;
   voice: VoicePlan;
   crashReports: boolean;

@@ -45,6 +45,7 @@ const api: VidLiftApi = {
   chooseFolder: (title, start) => call("chooseFolder", title, start),
   checkFolder: (path) => call("checkFolder", path),
   install: (plan) => call("install", plan),
+  plugins: () => call("plugins"),
   saveKeys: (keys) => call("saveKeys", keys),
   onProgress,
   finish: (opts) => call("finish", opts),

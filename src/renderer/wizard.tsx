@@ -20,6 +20,7 @@ function draftFrom(info: ShellInfo): Draft {
     installDir: s.installDir ?? info.defaultInstallDir,
     parts: s.parts ?? [...ALL_PARTS],
     packs: s.packs ?? [...ALL_PACKS],
+    plugins: null,
     keys: { ...(info.keys ?? {}) },
     voice: s.voice ?? { mode: "local" },
     crashReports: s.crashReports ?? true,

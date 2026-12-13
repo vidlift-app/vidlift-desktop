@@ -160,6 +160,9 @@ export class Installer {
     await saveKeys(null).catch(() => undefined);
     // Who narrates new videos (Settings › Preferences shows and changes it).
     await writeJson(path.join(this.l.user, "data", "voice-default.json"), voiceDefault(plan.voice));
+    // Catalog plugins ticked on the Plugins step: VidLift installs them at its
+    // first start (apps/worker/plugin_catalog.py, `refresh`).
+    if (plan.plugins?.length) await writeJson(path.join(this.l.user, "data", "plugins-choice.json"), { chosen: plan.plugins });
     this.finished("prepare");
   }
 

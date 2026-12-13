@@ -6,7 +6,7 @@ export const WIZARD_STEPS: { id: WizardStep; label: string }[] = [
   { id: "license", label: "Licence" },
   { id: "location", label: "Location" },
   { id: "ai", label: "Set up AI" },
-  { id: "parts", label: "Parts" },
+  { id: "parts", label: "Plugins" },
   { id: "install", label: "Install" },
   { id: "done", label: "Done" },
 ];
@@ -77,7 +77,7 @@ export const ALL_PARTS = PART_GROUPS.filter((g) => g.kind === "parts").flatMap((
 export const ALL_PACKS = PART_GROUPS.filter((g) => g.kind === "packs").flatMap((g) => g.rows.map((r) => r.id));
 
 /** A key on "Set up AI": its variable in user/.env, the label and signup
- * link Settings › API keys shows (apps/worker/inventory.py CREDENTIALS). */
+ * link Settings › Plugins shows (apps/worker/inventory.py CREDENTIALS). */
 export interface KeyRow {
   env: string;
   label: string;
